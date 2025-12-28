@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring Tinggi Air</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-water"></i> Monitoring Tinggi Air</h1>
+            <p class="subtitle">Sistem pemantauan ketinggian air real-time dengan notifikasi status</p>
+        </header>
+        
+        <div class="dashboard">
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-chart-line"></i> Visualisasi Ketinggian Air</h2>
+                <div class="water-container" id="waterContainer">
+                    <div class="water-level" id="waterLevel"></div>
+                    <div class="water-value" id="waterValue">0 cm</div>
+                    <div class="scale">
+                        <div class="scale-mark">200 cm</div>
+                        <div class="scale-mark">150 cm</div>
+                        <div class="scale-mark">100 cm</div>
+                        <div class="scale-mark">50 cm</div>
+                        <div class="scale-mark">0 cm</div>
+                    </div>
+                </div>
+                <div class="status-indicator" id="statusIndicator">
+                    <i class="fas fa-check-circle"></i> Status: Sedikit
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2 class="card-title"><i class="fas fa-info-circle"></i> Informasi Status</h2>
+                <ul class="data-list">
+                    <li>
+                        <span class="data-label">Ketinggian Air:</span>
+                        <span class="data-value" id="currentHeight">0 cm</span>
+                    </li>
+                    <li>
+                        <span class="data-label">Status:</span>
+                        <span class="data-value" id="currentStatus">Aman</span>
+                    </li>
+                    <li>
+                        <span class="data-label">Batas Sedikit:</span>
+                        <span class="data-value">≤ 100 cm</span>
+                    </li>
+                    <li>
+                        <span class="data-label">Batas Lumayan:</span>
+                        <span class="data-value">101 - 150 cm</span>
+                    </li>
+                    <li>
+                        <span class="data-label">Batas Banyak:</span>
+                        <span class="data-value">> 150 cm</span>
+                    </li>
+                    <li>
+                        <span class="data-label">Update Terakhir:</span>
+                        <span class="data-value" id="lastUpdate">-</span>
+                    </li>
+                </ul>
+                
+                <div class="controls">
+                    <button class="btn-refresh" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i> Refresh Data
+                    </button>
+                    <button class="btn-simulate" id="simulateBtn">
+                        <i class="fas fa-play"></i> Simulasi Perubahan
+                    </button>
+                </div>
+            </div>
+            
+            <div class="card full-width">
+                <h2 class="card-title"><i class="fas fa-history"></i> Data Historis Detail</h2>
+                
+                <!-- Kontrol Filter -->
+                <div class="history-controls">
+                    <div class="filter-section">
+                        <div class="filter-group">
+                            <label for="timeFilter"><i class="fas fa-filter"></i> Filter Waktu:</label>
+                            <select id="timeFilter" class="time-filter">
+                                <option value="1h">1 Jam Terakhir</option>
+                                <option value="6h">6 Jam Terakhir</option>
+                                <option value="12h" selected>12 Jam Terakhir</option>
+                                <option value="24h">24 Jam Terakhir</option>
+                                <option value="all">Semua Data</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="statusFilter"><i class="fas fa-flag"></i> Filter Status:</label>
+                            <select id="statusFilter" class="status-filter">
+                                <option value="all">Semua Status</option>
+                                <option value="safe">Sedikit</option>
+                                <option value="warning">Lumayan</option>
+                                <option value="danger">Banyak</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <button id="exportBtn" class="btn-export">
+                                <i class="fas fa-download"></i> Export Data
+                            </button>
+                            <button id="clearHistoryBtn" class="btn-clear">
+                                <i class="fas fa-trash"></i> Hapus Histori
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Grafik dan Tabel -->
+                <div class="history-content">
+                    <div class="chart-section">
+                        <div class="chart-header">
+                            <h3><i class="fas fa-chart-line"></i> Grafik Historis</h3>
+                            <div class="chart-stats">
+                                <span><i class="fas fa-arrow-up"></i> Tertinggi: <span id="highestValue">0 cm</span></span>
+                                <span><i class="fas fa-arrow-down"></i> Terendah: <span id="lowestValue">0 cm</span></span>
+                                <span><i class="fas fa-calculator"></i> Rata-rata: <span id="averageValue">0 cm</span></span>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="historyChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="table-section">
+                        <div class="table-header">
+                            <h3><i class="fas fa-table"></i> Data Rinci</h3>
+                            <div class="table-info">
+                                <span id="dataCount">0 data</span>
+                                <div class="table-controls">
+                                    <button id="prevPage" class="btn-page" disabled>
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <span id="pageInfo">Halaman 1/1</span>
+                                    <button id="nextPage" class="btn-page" disabled>
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table id="historyTable">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Waktu</th>
+                                        <th>Tanggal</th>
+                                        <th>Tinggi Air</th>
+                                        <th>Status</th>
+                                        <th>Perubahan</th>
+                                        <th>Keterangan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody">
+                                    <!-- Data akan diisi oleh JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Sistem Monitoring Tinggi Air &copy; 2023 | Dibuat untuk pemantauan ketinggian air secara real-time</p>
+            <p style="margin-top: 5px;"><i class="fas fa-exclamation-triangle"></i> Sistem ini hanya simulasi. Untuk aplikasi nyata, diperlukan sensor dan koneksi ke server.</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
